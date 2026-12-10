@@ -4,6 +4,13 @@
 
 - ### 🤕 Fixes
 
+  - **Use the selected Cargo executable for WebAssembly builds - [loadingalias], [issue/1628]**
+
+    The build now uses the same `CARGO` executable as metadata. With no override, it still uses `cargo` from `PATH`.
+
+    [loadingalias]: https://github.com/loadingalias
+    [issue/1628]: https://github.com/wasm-bindgen/wasm-pack/issues/1628
+
   - **Install the native Apple Silicon build with the installer script - [MattiasBuelens], [issue/1442], [pull/1623]**
 
     The `init.sh` installer always installed the x86_64 build of wasm-pack on Apple Silicon Macs,

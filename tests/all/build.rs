@@ -3,6 +3,25 @@ use assert_cmd::prelude::*;
 use std::fs;
 use std::path::Path;
 
+#[cfg(unix)]
+#[test]
+fn build_honors_the_cargo_executable_used_for_metadata() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let fixture = utils::fixture::js_hello_world();
+    let name = "cargo-for-this-build";
+    fixture.file(name, "#!/bin/sh\nif [ \"$1\" = build ]; then echo selected-build-runner >&2; exit 9; fi\nexec cargo \"$@\"\n");
+    let runner = fixture.path.join(name);
+    fs::set_permissions(&runner, fs::Permissions::from_mode(0o755)).unwrap();
+    fixture
+        .wasm_pack()
+        .env("CARGO", &runner)
+        .args(["build", "--dev", "--mode", "no-install"])
+        .assert()
+        .failure()
+        .stderr(predicates::str::contains("selected-build-runner"));
+}
+
 #[test]
 fn build_in_non_crate_directory_doesnt_panic() {
     let fixture = utils::fixture::not_a_crate();

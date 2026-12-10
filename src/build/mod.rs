@@ -96,7 +96,7 @@ pub fn cargo_build_wasm(
     };
     PBAR.info(&msg);
 
-    let mut cmd = Command::new("cargo");
+    let mut cmd = Command::new(std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into()));
     cmd.current_dir(path);
     // `+nightly` must be the first argument to cargo.
     if panic_unwind {
@@ -232,7 +232,7 @@ pub fn cargo_build_wasm_tests(
     target_triple: &str,
     panic_unwind: bool,
 ) -> Result<()> {
-    let mut cmd = Command::new("cargo");
+    let mut cmd = Command::new(std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into()));
     cmd.current_dir(path);
     // `+nightly` must be the first argument to cargo.
     if panic_unwind {
