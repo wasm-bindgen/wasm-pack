@@ -4,6 +4,15 @@
 
 - ### 🤕 Fixes
 
+  - **Use the selected Cargo executable for WebAssembly builds - [loadingalias], [issue/1628], [pull/1629]**
+
+    WebAssembly builds use the same `CARGO` executable as metadata, defaulting to `cargo` on `PATH`.
+    Builds with `--panic-unwind` still select nightly through `cargo +nightly` on `PATH`.
+
+    [loadingalias]: https://github.com/loadingalias
+    [issue/1628]: https://github.com/wasm-bindgen/wasm-pack/issues/1628
+    [pull/1629]: https://github.com/wasm-bindgen/wasm-pack/pull/1629
+
   - **Install the native Apple Silicon build with the installer script - [MattiasBuelens], [issue/1442], [pull/1623]**
 
     The `init.sh` installer always installed the x86_64 build of wasm-pack on Apple Silicon Macs,

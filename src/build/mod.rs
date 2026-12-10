@@ -81,6 +81,19 @@ pub fn is_tier3_wasm(target_triple: &str) -> bool {
     target_triple.starts_with("wasm64")
 }
 
+fn cargo_build_command(path: &Path, panic_unwind: bool) -> Command {
+    let mut cmd;
+    if panic_unwind {
+        // The rustup proxy handles `+nightly`. CARGO can name the toolchain binary directly.
+        cmd = Command::new("cargo");
+        cmd.arg("+nightly");
+    } else {
+        cmd = Command::new(std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into()));
+    }
+    cmd.current_dir(path).arg("build");
+    cmd
+}
+
 /// Run `cargo build` for Wasm with config derived from the given `BuildProfile`.
 pub fn cargo_build_wasm(
     path: &Path,
@@ -96,13 +109,8 @@ pub fn cargo_build_wasm(
     };
     PBAR.info(&msg);
 
-    let mut cmd = Command::new("cargo");
-    cmd.current_dir(path);
-    // `+nightly` must be the first argument to cargo.
-    if panic_unwind {
-        cmd.arg("+nightly");
-    }
-    cmd.arg("build").arg("--lib");
+    let mut cmd = cargo_build_command(path, panic_unwind);
+    cmd.arg("--lib");
 
     if PBAR.quiet() {
         cmd.arg("--quiet");
@@ -232,13 +240,8 @@ pub fn cargo_build_wasm_tests(
     target_triple: &str,
     panic_unwind: bool,
 ) -> Result<()> {
-    let mut cmd = Command::new("cargo");
-    cmd.current_dir(path);
-    // `+nightly` must be the first argument to cargo.
-    if panic_unwind {
-        cmd.arg("+nightly");
-    }
-    cmd.arg("build").arg("--tests");
+    let mut cmd = cargo_build_command(path, panic_unwind);
+    cmd.arg("--tests");
 
     if PBAR.quiet() {
         cmd.arg("--quiet");
