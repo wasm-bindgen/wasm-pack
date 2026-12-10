@@ -4,12 +4,13 @@
 
 - ### 🤕 Fixes
 
-  - **Use the selected Cargo executable for WebAssembly builds - [loadingalias], [issue/1628]**
+  - **Use the selected Cargo executable for WebAssembly builds - [loadingalias], [issue/1628], [pull/1629]**
 
     The build now uses the same `CARGO` executable as metadata. With no override, it still uses `cargo` from `PATH`.
 
     [loadingalias]: https://github.com/loadingalias
     [issue/1628]: https://github.com/wasm-bindgen/wasm-pack/issues/1628
+    [pull/1629]: https://github.com/wasm-bindgen/wasm-pack/pull/1629
 
   - **Install the native Apple Silicon build with the installer script - [MattiasBuelens], [issue/1442], [pull/1623]**
 
