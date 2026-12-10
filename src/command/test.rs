@@ -80,6 +80,11 @@ pub struct TestOptions {
     /// target will be installed via `rustup` if not already present.
     pub panic_unwind: bool,
 
+    #[clap(long = "nextest")]
+    /// Run the tests with `cargo nextest run` instead of `cargo test`. Requires
+    /// `cargo-nextest` to be installed.
+    pub nextest: bool,
+
     /// Path to the Rust crate, and extra options to pass to `cargo test`.
     ///
     /// If the path is not provided, this command searches up the path from the current directory.
@@ -105,6 +110,7 @@ pub struct Test {
     headless: bool,
     release: bool,
     panic_unwind: bool,
+    nextest: bool,
     test_runner_path: Option<PathBuf>,
     extra_options: Vec<String>,
     target_triple: String,
@@ -121,6 +127,7 @@ impl Test {
             headless,
             release,
             panic_unwind,
+            nextest,
             chrome,
             chromedriver,
             firefox,
@@ -189,6 +196,7 @@ impl Test {
             headless,
             release,
             panic_unwind,
+            nextest,
             test_runner_path: None,
             target_triple,
             extra_options,
@@ -369,6 +377,7 @@ impl Test {
         test::cargo_test_wasm(
             &self.crate_path,
             self.release,
+            self.nextest,
             vec![
                 (runner_env, runner_path),
                 ("WASM_BINDGEN_TEST_ONLY_NODE".to_string(), "1".to_string()),
@@ -403,6 +412,7 @@ impl Test {
         test::cargo_test_wasm(
             &self.crate_path,
             self.release,
+            self.nextest,
             envs,
             &self.extra_options,
             &self.target_triple,
@@ -433,6 +443,7 @@ impl Test {
         test::cargo_test_wasm(
             &self.crate_path,
             self.release,
+            self.nextest,
             envs,
             &self.extra_options,
             &self.target_triple,
@@ -460,6 +471,7 @@ impl Test {
         test::cargo_test_wasm(
             &self.crate_path,
             self.release,
+            self.nextest,
             envs,
             &self.extra_options,
             &self.target_triple,

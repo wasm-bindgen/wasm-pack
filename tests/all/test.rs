@@ -17,6 +17,21 @@ fn it_can_run_node_tests() {
 }
 
 #[test]
+fn it_can_run_node_tests_with_nextest() {
+    let fixture = fixture::wbg_test_node();
+    fixture.install_local_wasm_bindgen();
+    let _lock = fixture.lock();
+    fixture
+        .wasm_pack()
+        .arg("test")
+        .arg("--node")
+        .arg("--nextest")
+        .assert()
+        .success()
+        .stderr(predicates::str::contains("Starting"));
+}
+
+#[test]
 fn it_can_run_tests_with_different_wbg_test_and_wbg_versions() {
     let fixture = fixture::wbg_test_diff_versions();
     fixture.install_local_wasm_bindgen();

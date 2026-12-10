@@ -49,6 +49,17 @@ the [`build` command's documentation](./build.md#panic-strategy) for details.
 wasm-pack test --node --panic-unwind
 ```
 
+## Using cargo-nextest
+
+Pass `--nextest` to run the tests with [`cargo nextest run`](https://nexte.st) instead of
+`cargo test`. This gives you nextest's per-test progress output, and each test runs in
+its own `wasm-bindgen-test-runner` process. [`cargo-nextest`](https://nexte.st/docs/installation/)
+must be installed.
+
+```
+wasm-pack test --node --nextest
+```
+
 ## Extra options
 
 The `test` command can pass extra options straight to `cargo test` even if they are not

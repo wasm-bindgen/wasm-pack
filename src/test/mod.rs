@@ -9,11 +9,12 @@ use std::ffi::OsStr;
 use std::path::Path;
 use std::process::Command;
 
-/// Run `cargo test` with the `nightly` toolchain and targeting
+/// Run `cargo test` (or `cargo nextest run` when `nextest` is set) targeting
 /// `wasm32-unknown-unknown`.
 pub fn cargo_test_wasm<I, K, V>(
     path: &Path,
     release: bool,
+    nextest: bool,
     envs: I,
     extra_options: &[String],
     target_triple: &str,
@@ -26,10 +27,18 @@ where
     let mut cmd = Command::new("cargo");
 
     cmd.envs(envs);
-    cmd.current_dir(path).arg("test");
+    cmd.current_dir(path);
 
-    if PBAR.quiet() {
-        cmd.arg("--quiet");
+    if nextest {
+        cmd.args(["nextest", "run"]);
+        if PBAR.quiet() {
+            cmd.arg("--cargo-quiet");
+        }
+    } else {
+        cmd.arg("test");
+        if PBAR.quiet() {
+            cmd.arg("--quiet");
+        }
     }
 
     if release {
@@ -40,7 +49,15 @@ where
 
     cmd.args(extra_options);
 
-    child::run(cmd, "cargo test").context("Running Wasm tests with wasm-bindgen-test failed")?;
+    if nextest {
+        child::run(cmd, "cargo nextest run").context(
+            "Running Wasm tests with wasm-bindgen-test and cargo-nextest failed. \
+             Is cargo-nextest installed? See https://nexte.st/docs/installation/",
+        )?;
+    } else {
+        child::run(cmd, "cargo test")
+            .context("Running Wasm tests with wasm-bindgen-test failed")?;
+    }
 
     // NB: `child::run` took care of ensuring that test output gets printed.
     Ok(())
