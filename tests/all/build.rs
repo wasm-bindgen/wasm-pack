@@ -5,21 +5,46 @@ use std::path::Path;
 
 #[cfg(unix)]
 #[test]
-fn build_honors_the_cargo_executable_used_for_metadata() {
+fn builds_use_the_selected_cargo_or_the_nightly_proxy() {
+    use std::env;
     use std::os::unix::fs::PermissionsExt;
 
     let fixture = utils::fixture::js_hello_world();
-    let name = "cargo-for-this-build";
-    fixture.file(name, "#!/bin/sh\nif [ \"$1\" = build ]; then echo selected-build-runner >&2; exit 9; fi\nexec cargo \"$@\"\n");
-    let runner = fixture.path.join(name);
-    fs::set_permissions(&runner, fs::Permissions::from_mode(0o755)).unwrap();
-    fixture
-        .wasm_pack()
-        .env("CARGO", &runner)
-        .args(["build", "--dev", "--mode", "no-install"])
-        .assert()
-        .failure()
-        .stderr(predicates::str::contains("selected-build-runner"));
+    let runner = r#"#!/bin/sh
+if [ "$1" = metadata ]; then exec "$REAL_CARGO" "$@"; fi
+printf '[%s] %s\n' "${0##*/}" "$*" >&2
+exit 1
+"#;
+    for name in ["cargo", "selected-cargo"] {
+        fixture.file(name, runner);
+        fs::set_permissions(fixture.path.join(name), fs::Permissions::from_mode(0o755)).unwrap();
+    }
+    let path = env::join_paths(
+        std::iter::once(fixture.path.clone())
+            .chain(env::split_paths(&env::var_os("PATH").unwrap())),
+    )
+    .unwrap();
+
+    for (args, target) in [
+        (&["build", "--mode", "force"][..], "--lib"),
+        (&["test", "--node", "--mode", "no-install"][..], "--tests"),
+    ] {
+        for (flags, expected) in [
+            (&[][..], "[selected-cargo] build"),
+            (&["--panic-unwind"][..], "[cargo] +nightly build"),
+        ] {
+            fixture
+                .wasm_pack()
+                .env("CARGO", fixture.path.join("selected-cargo"))
+                .env("REAL_CARGO", env!("CARGO"))
+                .env("PATH", &path)
+                .args(args)
+                .args(flags)
+                .assert()
+                .failure()
+                .stderr(predicates::str::contains(format!("{expected} {target}")));
+        }
+    }
 }
 
 #[test]

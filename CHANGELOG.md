@@ -6,7 +6,8 @@
 
   - **Use the selected Cargo executable for WebAssembly builds - [loadingalias], [issue/1628], [pull/1629]**
 
-    The build now uses the same `CARGO` executable as metadata. With no override, it still uses `cargo` from `PATH`.
+    WebAssembly builds use the same `CARGO` executable as metadata, defaulting to `cargo` on `PATH`.
+    Builds with `--panic-unwind` still select nightly through `cargo +nightly` on `PATH`.
 
     [loadingalias]: https://github.com/loadingalias
     [issue/1628]: https://github.com/wasm-bindgen/wasm-pack/issues/1628
