@@ -4,14 +4,14 @@
 
 - ### ✨ Features
 
-  - **Add `--nextest` flag to `wasm-pack test` - [joshazmy], [issue/1326], [pull/PRNUM]**
+  - **Add `--nextest` flag to `wasm-pack test` - [joshazmy], [issue/1326], [pull/1630]**
 
     Runs the tests with `cargo nextest run` instead of `cargo test`, so projects can use
     nextest's progress output and per-test process isolation with `wasm-bindgen-test`.
     Requires `cargo-nextest` to be installed.
 
     [issue/1326]: https://github.com/wasm-bindgen/wasm-pack/issues/1326
-    [pull/PRNUM]: https://github.com/wasm-bindgen/wasm-pack/pull/PRNUM
+    [pull/1630]: https://github.com/wasm-bindgen/wasm-pack/pull/1630
     [joshazmy]: https://github.com/joshazmy
 
 - ### 🤕 Fixes
