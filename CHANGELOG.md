@@ -4,6 +4,13 @@
 
 - ### 🤕 Fixes
 
+  - **Honor Cargo's equals-form target flag in builds - [Manoj7ar]**
+
+    `wasm-pack build -- --target=<triple>` now uses the requested Rust target
+    for its own target checks, just like `wasm-pack build -- --target <triple>`.
+
+    [Manoj7ar]: https://github.com/Manoj7ar
+
   - **Install the native Apple Silicon build with the installer script - [MattiasBuelens], [issue/1442], [pull/1623]**
 
     The `init.sh` installer always installed the x86_64 build of wasm-pack on Apple Silicon Macs,
