@@ -432,6 +432,7 @@ impl Build {
             &self.target_triple,
             self.panic_unwind,
         )?;
+        PBAR.info("Cargo compilation finished; generating WebAssembly bindings...");
         info!("wasm built at {wasm_path:#?}.");
         self.wasm_path = Some(wasm_path);
         Ok(())

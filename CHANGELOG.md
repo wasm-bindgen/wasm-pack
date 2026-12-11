@@ -4,6 +4,15 @@
 
 - ### 🤕 Fixes
 
+  - **Clarify build progress after Cargo compilation - [Manoj7ar], [issue/946]**
+
+    `wasm-pack build` now indicates that it is generating WebAssembly bindings
+    after Cargo finishes compiling, so Cargo's completion message is not
+    mistaken for the end of the build.
+
+    [Manoj7ar]: https://github.com/Manoj7ar
+    [issue/946]: https://github.com/wasm-bindgen/wasm-pack/issues/946
+
   - **Install the native Apple Silicon build with the installer script - [MattiasBuelens], [issue/1442], [pull/1623]**
 
     The `init.sh` installer always installed the x86_64 build of wasm-pack on Apple Silicon Macs,
