@@ -37,7 +37,12 @@ fn find_manifest_from_cwd() -> Result<PathBuf> {
 
 /// Construct our `pkg` directory in the crate.
 pub fn create_pkg_dir(out_dir: &Path, no_gitignore: bool) -> Result<()> {
-    let _ = fs::remove_file(out_dir.join("package.json")); // Clean up package.json from previous runs
+    // Only the current wasm-bindgen run should supply dependencies for the new package.
+    let _ = fs::remove_file(out_dir.join("package.json"));
+    create_out_dir(out_dir, no_gitignore)
+}
+
+pub(super) fn create_out_dir(out_dir: &Path, no_gitignore: bool) -> Result<()> {
     fs::create_dir_all(&out_dir)?;
     if !no_gitignore {
         fs::write(out_dir.join(".gitignore"), "*")?;
