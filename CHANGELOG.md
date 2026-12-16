@@ -2,6 +2,8 @@
 
 ## 🤍 Unreleased
 
+## 🌷 0.15.2
+
 - ### 🤕 Fixes
 
   - **Install the native Apple Silicon build with the installer script - [MattiasBuelens], [issue/1442], [pull/1623]**
