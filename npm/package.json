@@ -1,6 +1,6 @@
 {
   "name": "wasm-pack",
-  "version": "0.15.1",
+  "version": "0.15.2",
   "description": "📦✨ your favorite rust -> wasm workflow tool!",
   "main": "binary.js",
   "files": [
