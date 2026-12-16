@@ -3,6 +3,50 @@ use assert_cmd::prelude::*;
 use std::fs;
 use std::path::Path;
 
+#[cfg(unix)]
+#[test]
+fn builds_use_the_selected_cargo_or_the_nightly_proxy() {
+    use std::env;
+    use std::os::unix::fs::PermissionsExt;
+
+    let fixture = utils::fixture::js_hello_world();
+    let runner = r#"#!/bin/sh
+if [ "$1" = metadata ]; then exec "$REAL_CARGO" "$@"; fi
+printf '[%s] %s\n' "${0##*/}" "$*" >&2
+exit 1
+"#;
+    for name in ["cargo", "selected-cargo"] {
+        fixture.file(name, runner);
+        fs::set_permissions(fixture.path.join(name), fs::Permissions::from_mode(0o755)).unwrap();
+    }
+    let path = env::join_paths(
+        std::iter::once(fixture.path.clone())
+            .chain(env::split_paths(&env::var_os("PATH").unwrap())),
+    )
+    .unwrap();
+
+    for (args, target) in [
+        (&["build", "--mode", "force"][..], "--lib"),
+        (&["test", "--node", "--mode", "no-install"][..], "--tests"),
+    ] {
+        for (flags, expected) in [
+            (&[][..], "[selected-cargo] build"),
+            (&["--panic-unwind"][..], "[cargo] +nightly build"),
+        ] {
+            fixture
+                .wasm_pack()
+                .env("CARGO", fixture.path.join("selected-cargo"))
+                .env("REAL_CARGO", env!("CARGO"))
+                .env("PATH", &path)
+                .args(args)
+                .args(flags)
+                .assert()
+                .failure()
+                .stderr(predicates::str::contains(format!("{expected} {target}")));
+        }
+    }
+}
+
 #[test]
 fn build_in_non_crate_directory_doesnt_panic() {
     let fixture = utils::fixture::not_a_crate();
