@@ -6,6 +6,9 @@ use predicates::reflection::PredicateReflection;
 use predicates::Predicate;
 use wasm_pack::emoji;
 
+const BINDINGS_PROGRESS: &str =
+    "[INFO]: Cargo compilation finished; generating WebAssembly bindings...";
+
 fn matches_info() -> impl Predicate<str> + PredicateReflection {
     contains(format!("[INFO]: {}Checking for the Wasm target...", emoji::TARGET))
         .and(contains(format!("[INFO]: {}Compiling to Wasm...", emoji::CYCLONE)))
@@ -37,7 +40,7 @@ fn quiet() {
 
 #[test]
 fn log_level_info() {
-    utils::fixture::Fixture::new()
+    let assert = utils::fixture::Fixture::new()
         .cargo_toml("js-hello-world")
         .hello_world_src_lib()
         .wasm_pack()
@@ -48,6 +51,48 @@ fn log_level_info() {
         .success()
         .stdout("")
         .stderr(matches_cargo().and(matches_info()));
+
+    let stderr = std::str::from_utf8(&assert.get_output().stderr).unwrap();
+    let (compilation, packaging) = stderr.split_once(BINDINGS_PROGRESS).unwrap_or_else(|| {
+        panic!("missing the transition from Cargo to bindings generation:\n{stderr}")
+    });
+    assert!(matches_cargo().eval(compilation));
+    let (_, after_optimization_starts) = packaging
+        .split_once("Optimizing wasm binaries with `wasm-opt`...")
+        .unwrap();
+    assert!(after_optimization_starts.contains("Your wasm pkg is ready to publish"));
+}
+
+#[test]
+fn build_progress_without_wasm_opt() {
+    utils::fixture::Fixture::new()
+        .cargo_toml("js-hello-world")
+        .hello_world_src_lib()
+        .wasm_pack()
+        .args(["build", "--no-opt"])
+        .assert()
+        .success()
+        .stderr(
+            contains(BINDINGS_PROGRESS)
+                .and(contains("Optimizing wasm binaries with `wasm-opt`").not())
+                .and(contains("Your wasm pkg is ready to publish")),
+        );
+}
+
+#[test]
+fn failed_compilation_does_not_report_bindings_progress() {
+    utils::fixture::Fixture::new()
+        .cargo_toml("failed-compilation")
+        .file("src/lib.rs", r#"compile_error!("test compilation error");"#)
+        .wasm_pack()
+        .arg("build")
+        .assert()
+        .failure()
+        .stderr(
+            contains("error: test compilation error")
+                .and(contains(BINDINGS_PROGRESS).not())
+                .and(contains("Your wasm pkg is ready to publish").not()),
+        );
 }
 
 #[test]
