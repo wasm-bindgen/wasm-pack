@@ -22,6 +22,25 @@ fn it_should_build_js_hello_world_example() {
 }
 
 #[test]
+fn explicit_cargo_target_overrides_environment() {
+    let fixture = utils::fixture::js_hello_world();
+    fixture.install_local_wasm_bindgen();
+
+    for target_args in [
+        &["--target", "wasm32-unknown-unknown"][..],
+        &["--target=wasm32-unknown-unknown"][..],
+    ] {
+        fixture
+            .wasm_pack()
+            .env("CARGO_BUILD_TARGET", "wasm-pack-invalid-target")
+            .args(["build", "--"])
+            .args(target_args)
+            .assert()
+            .success();
+    }
+}
+
+#[test]
 fn it_should_not_make_a_pkg_json_if_passed_no_pack() {
     let fixture = utils::fixture::js_hello_world();
     fixture

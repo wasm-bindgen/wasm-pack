@@ -275,9 +275,11 @@ impl Build {
             let mut iter = extra_options.iter();
             let from_args = iter
                 .by_ref()
-                .find(|o| o.as_str() == "--target")
-                .and_then(|_| iter.next())
-                .cloned();
+                .find(|arg| arg.as_str() == "--target" || arg.starts_with("--target="))
+                .and_then(|arg| match arg.strip_prefix("--target=") {
+                    Some(target) => Some(target.to_owned()),
+                    None => iter.next().cloned(),
+                });
             from_args
                 .or_else(|| std::env::var("CARGO_BUILD_TARGET").ok())
                 .or_else(|| read_cargo_build_target(&crate_path))
