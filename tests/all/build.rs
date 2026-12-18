@@ -38,6 +38,30 @@ fn it_should_not_make_a_pkg_json_if_passed_no_pack() {
 }
 
 #[test]
+fn no_pack_skips_package_json_cleanup() {
+    let fixture = utils::fixture::js_hello_world();
+    let manifest = r#"{ "dependencies": { "stale": "1.0.0" } }"#;
+    fixture.file("pkg/package.json", manifest);
+    let out_dir = fixture.path.join("pkg");
+
+    fixture
+        .wasm_pack()
+        .args(["build", "--no-pack"])
+        .assert()
+        .success();
+    assert_eq!(
+        fs::read_to_string(out_dir.join("package.json"))
+            .expect("--no-pack should preserve package.json"),
+        manifest
+    );
+
+    // A normal build must not pick up dependencies from a previous build.
+    fixture.wasm_pack().arg("build").assert().success();
+    let package = utils::manifest::read_package_json(&fixture.path, &out_dir).unwrap();
+    assert!(package.dependencies.is_none());
+}
+
+#[test]
 fn it_should_build_js_hello_world_example_with_custom_target_dir() {
     let fixture = utils::fixture::js_hello_world();
     fixture

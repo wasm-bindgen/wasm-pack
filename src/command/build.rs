@@ -3,7 +3,7 @@
 use crate::bindgen;
 use crate::build;
 use crate::cache;
-use crate::command::utils::{create_pkg_dir, get_crate_path};
+use crate::command::utils::{create_out_dir, create_pkg_dir, get_crate_path};
 use crate::emoji;
 use crate::install::{self, InstallMode, Tool};
 use crate::license;
@@ -439,7 +439,11 @@ impl Build {
 
     fn step_create_dir(&mut self) -> Result<()> {
         info!("Creating a pkg directory...");
-        create_pkg_dir(&self.out_dir, self.no_gitignore)?;
+        if self.no_pack {
+            create_out_dir(&self.out_dir, self.no_gitignore)?;
+        } else {
+            create_pkg_dir(&self.out_dir, self.no_gitignore)?;
+        }
         info!("Created a pkg directory at {:#?}.", &self.crate_path);
         Ok(())
     }

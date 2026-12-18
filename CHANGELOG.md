@@ -6,6 +6,16 @@
 
 - ### 🤕 Fixes
 
+  - **Skip `package.json` cleanup with `--no-pack` - [lkjsxc], [issue/1521], [pull/1633]**
+
+    `wasm-pack build --no-pack` no longer deletes an existing `package.json` when
+    preparing the output directory. `wasm-bindgen` may still write its own
+    `package.json` when JavaScript snippets declare npm dependencies.
+
+    [issue/1521]: https://github.com/wasm-bindgen/wasm-pack/issues/1521
+    [pull/1633]: https://github.com/wasm-bindgen/wasm-pack/pull/1633
+    [lkjsxc]: https://github.com/lkjsxc
+
   - **Install the native Apple Silicon build with the installer script - [MattiasBuelens], [issue/1442], [pull/1623]**
 
     The `init.sh` installer always installed the x86_64 build of wasm-pack on Apple Silicon Macs,
