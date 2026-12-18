@@ -50,7 +50,8 @@ fn no_pack_skips_package_json_cleanup() {
         .assert()
         .success();
     assert_eq!(
-        fs::read_to_string(out_dir.join("package.json")).unwrap(),
+        fs::read_to_string(out_dir.join("package.json"))
+            .expect("--no-pack should preserve package.json"),
         manifest
     );
 

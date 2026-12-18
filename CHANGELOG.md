@@ -7,7 +7,8 @@
   - **Skip `package.json` cleanup with `--no-pack` - [lkjsxc], [issue/1521], [pull/1633]**
 
     `wasm-pack build --no-pack` no longer deletes an existing `package.json` when
-    preparing the output directory.
+    preparing the output directory. `wasm-bindgen` may still write its own
+    `package.json` when JavaScript snippets declare npm dependencies.
 
     [issue/1521]: https://github.com/wasm-bindgen/wasm-pack/issues/1521
     [pull/1633]: https://github.com/wasm-bindgen/wasm-pack/pull/1633
