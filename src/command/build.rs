@@ -233,6 +233,15 @@ impl Default for BuildOptions {
 /// for `cargo build`, including wasm-pack's own options. Report those instead
 /// of passing them on.
 fn check_misplaced_options(extra_options: &[String], dev: bool) -> Result<()> {
+    // cargo only accepts its own `--out-dir` along with `-Z unstable-options`.
+    let unstable_options = extra_options.iter().any(|arg| {
+        matches!(
+            arg.strip_prefix("-Z"),
+            Some("unstable-options" | "=unstable-options")
+        )
+    }) || extra_options
+        .windows(2)
+        .any(|pair| pair[0] == "-Z" && pair[1] == "unstable-options");
     let mut iter = extra_options.iter().peekable();
     while let Some(arg) = iter.next() {
         // Split `--name=value`, `-n=value` and `-nvalue`.
@@ -257,9 +266,10 @@ fn check_misplaced_options(extra_options: &[String], dev: bool) -> Result<()> {
             // its own, so cargo would reject a second one.
             "--release" | "--profile" => !dev,
             "--scope" | "-s" | "--mode" | "--no-typescript" | "--no-gitignore" | "--weak-refs"
-            | "--reference-types" | "--debug" | "--dev" | "--profiling" | "--out-dir" | "-d"
-            | "--out-name" | "--no-pack" | "--no-package" | "--no-opt" | "--no-optimization"
+            | "--reference-types" | "--debug" | "--dev" | "--profiling" | "-d" | "--out-name"
+            | "--no-pack" | "--no-package" | "--no-opt" | "--no-optimization"
             | "--panic-unwind" => true,
+            "--out-dir" => !unstable_options,
             _ => false,
         };
         if misplaced {
