@@ -229,6 +229,50 @@ impl Default for BuildOptions {
     }
 }
 
+/// Once clap meets an option it doesn't know, every later argument is collected
+/// for `cargo build`, including wasm-pack's own options. Report those instead
+/// of passing them on.
+fn check_misplaced_options(extra_options: &[String], dev: bool) -> Result<()> {
+    let mut iter = extra_options.iter().peekable();
+    while let Some(arg) = iter.next() {
+        // Split `--name=value`, `-n=value` and `-nvalue`.
+        let (name, value) = if arg.starts_with("--") {
+            match arg.split_once('=') {
+                Some((name, value)) => (name, Some(value)),
+                None => (arg.as_str(), None),
+            }
+        } else if arg.starts_with('-') && arg.len() > 2 && arg.is_char_boundary(2) {
+            let (name, value) = arg.split_at(2);
+            (name, Some(value.strip_prefix('=').unwrap_or(value)))
+        } else {
+            (arg.as_str(), None)
+        };
+        let value = value.or_else(|| iter.peek().map(|s| s.as_str()));
+
+        let misplaced = match name {
+            // cargo has these too, so only report values meant for wasm-pack.
+            "--target" | "-t" => value.is_some_and(|v| v.parse::<Target>().is_ok()),
+            "-m" => value.is_some_and(|v| v.parse::<InstallMode>().is_ok()),
+            // Except for dev builds, wasm-pack gives cargo a profile flag of
+            // its own, so cargo would reject a second one.
+            "--release" | "--profile" => !dev,
+            "--scope" | "-s" | "--mode" | "--no-typescript" | "--no-gitignore" | "--weak-refs"
+            | "--reference-types" | "--debug" | "--dev" | "--profiling" | "--out-dir" | "-d"
+            | "--out-name" | "--no-pack" | "--no-package" | "--no-opt" | "--no-optimization"
+            | "--panic-unwind" => true,
+            _ => false,
+        };
+        if misplaced {
+            bail!(
+                "`{}` is a wasm-pack option, but it follows a cargo option, so it would be \
+                 passed to `cargo build`. Move it before the first cargo option.",
+                name
+            );
+        }
+    }
+    Ok(())
+}
+
 type BuildStep = fn(&mut Build) -> Result<()>;
 
 impl Build {
@@ -242,11 +286,12 @@ impl Build {
                     .insert(0, path.to_string_lossy().into_owned());
             }
         }
+        let dev = build_opts.dev || build_opts.debug;
+        check_misplaced_options(&build_opts.extra_options, dev)?;
         let crate_path = get_crate_path(build_opts.path)?;
         let crate_data = manifest::CrateData::new(&crate_path, build_opts.out_name.clone())?;
         let out_dir = crate_path.join(PathBuf::from(build_opts.out_dir)).clean();
 
-        let dev = build_opts.dev || build_opts.debug;
         let profile = match (
             dev,
             build_opts.release,
