@@ -62,6 +62,10 @@ fn build_passes_cargo_options_that_resemble_wasm_pack_options() {
         &["--target=wasm64-unknown-unknown"],
         &["--target-dir", "web"],
         &["-m", "Cargo.toml"],
+        // Cargo's own unstable `--out-dir`.
+        &["-Z", "unstable-options", "--out-dir", "dist"],
+        &["-Zunstable-options", "--out-dir=dist"],
+        &["-Z=unstable-options", "--out-dir", "dist"],
     ] {
         fixture
             .wasm_pack()
@@ -71,6 +75,22 @@ fn build_passes_cargo_options_that_resemble_wasm_pack_options() {
             .failure()
             .stderr(predicates::str::contains("missing a `Cargo.toml`"));
     }
+
+    // Cargo's `--out-dir` still works when everything follows `--`.
+    fixture
+        .wasm_pack()
+        .args([
+            "build",
+            ".",
+            "--",
+            "-Z",
+            "unstable-options",
+            "--out-dir",
+            "dist",
+        ])
+        .assert()
+        .failure()
+        .stderr(predicates::str::contains("missing a `Cargo.toml`"));
 
     // wasm-pack adds no profile flag to dev builds, so cargo can take one.
     fixture
