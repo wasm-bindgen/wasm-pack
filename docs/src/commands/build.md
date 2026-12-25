@@ -132,8 +132,9 @@ wasm-pack build examples/js-hello-world --mode no-install
 
 The `build` command can pass extra options straight to `cargo build` even if
 they are not supported in wasm-pack. To use them simply add the extra arguments
-at the very end of your command, just as you would for `cargo build`. For
-example, to build the previous example using cargo's offline feature:
+at the very end of your command, just as you would for `cargo build`. All
+`wasm-pack` options must come before them. For example, to build the previous
+example using cargo's offline feature:
 
 ```
 wasm-pack build examples/js-hello-world --mode no-install -- --offline
