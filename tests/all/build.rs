@@ -16,6 +16,92 @@ fn build_in_non_crate_directory_doesnt_panic() {
 }
 
 #[test]
+fn build_rejects_wasm_pack_options_after_cargo_options() {
+    let fixture = utils::fixture::not_a_crate();
+    for (args, option) in [
+        (&["--target", "web"][..], "--target"),
+        (&["--target=nodejs"], "--target"),
+        (&["-t", "web"], "-t"),
+        (&["-tweb"], "-t"),
+        (&["--mode", "no-install"], "--mode"),
+        (&["-m", "no-install"], "-m"),
+        (&["--out-dir", "out"], "--out-dir"),
+        (&["-d", "out"], "-d"),
+        (&["--no-typescript"], "--no-typescript"),
+        (&["--release"], "--release"),
+        (&["--profile", "custom"], "--profile"),
+    ] {
+        fixture
+            .wasm_pack()
+            .args(["build", ".", "--features", "foo"])
+            .args(args)
+            .assert()
+            .failure()
+            .stderr(predicates::str::contains(format!(
+                "`{}` is a wasm-pack option",
+                option
+            )));
+    }
+
+    // The path can be omitted, leaving a cargo option first.
+    fixture
+        .wasm_pack()
+        .args(["build", "--features", "foo", "--target", "web"])
+        .assert()
+        .failure()
+        .stderr(predicates::str::contains(
+            "`--target` is a wasm-pack option",
+        ));
+}
+
+#[test]
+fn build_passes_cargo_options_that_resemble_wasm_pack_options() {
+    let fixture = utils::fixture::not_a_crate();
+    for args in [
+        &["--target", "wasm64-unknown-unknown"][..],
+        &["--target=wasm64-unknown-unknown"],
+        &["--target-dir", "web"],
+        &["-m", "Cargo.toml"],
+        // Cargo's own unstable `--out-dir`.
+        &["-Z", "unstable-options", "--out-dir", "dist"],
+        &["-Zunstable-options", "--out-dir=dist"],
+        &["-Z=unstable-options", "--out-dir", "dist"],
+    ] {
+        fixture
+            .wasm_pack()
+            .args(["build", ".", "--features", "foo"])
+            .args(args)
+            .assert()
+            .failure()
+            .stderr(predicates::str::contains("missing a `Cargo.toml`"));
+    }
+
+    // Cargo's `--out-dir` still works when everything follows `--`.
+    fixture
+        .wasm_pack()
+        .args([
+            "build",
+            ".",
+            "--",
+            "-Z",
+            "unstable-options",
+            "--out-dir",
+            "dist",
+        ])
+        .assert()
+        .failure()
+        .stderr(predicates::str::contains("missing a `Cargo.toml`"));
+
+    // wasm-pack adds no profile flag to dev builds, so cargo can take one.
+    fixture
+        .wasm_pack()
+        .args(["build", ".", "--dev", "--features", "foo", "--release"])
+        .assert()
+        .failure()
+        .stderr(predicates::str::contains("missing a `Cargo.toml`"));
+}
+
+#[test]
 fn it_should_build_js_hello_world_example() {
     let fixture = utils::fixture::js_hello_world();
     fixture.wasm_pack().arg("build").assert().success();

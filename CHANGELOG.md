@@ -2,6 +2,18 @@
 
 ## 🤍 Unreleased
 
+- ### 🤕 Fixes
+
+  - **Report `wasm-pack build` options given after cargo options - [hemanthexe], [issue/1614], [pull/1635]**
+
+    Options such as `--target web` or `--out-dir` written after a cargo option like `--features`
+    were passed on to `cargo build`, which failed with an unrelated error. `wasm-pack` now stops
+    early and says to move the option before the cargo options.
+
+    [issue/1614]: https://github.com/wasm-bindgen/wasm-pack/issues/1614
+    [pull/1635]: https://github.com/wasm-bindgen/wasm-pack/pull/1635
+    [hemanthexe]: https://github.com/hemanthexe
+
 ## 🌷 0.15.2
 
 - ### 🤕 Fixes
